@@ -23,6 +23,24 @@ $redist = Get-ChildItem -Path "$vs\VC\Redist\MSVC\*\$Arch\Microsoft.VC*.CRT" -Di
 if (!$redist) { throw "No redistributable for $Arch." }
 Copy-Item -Path "$($redist.FullName)\*.dll" -Destination $folder
 Copy-Item -LiteralPath (Join-Path $root 'THIRD-PARTY-NOTICES.md') -Destination $folder
+$assets = Get-Content -Raw (Join-Path $root 'TTS/obj/project.assets.json') | ConvertFrom-Json -AsHashtable
+$packages = $assets.libraries.Values | Where-Object {
+    $_.path -match '^(microsoft\.(windowsappsdk\.|windows\.ai\.|ml\.tokenizers/|web\.webview2/)|system\.numerics\.tensors/)'
+} | ForEach-Object { $_.path }
+foreach ($cache in $assets.packageFolders.Keys) {
+    $runtime = "microsoft.netcore.app.runtime.win-$Arch"
+    $runtimeVersion = $assets.libraries.Values | Where-Object { $_.path -like 'microsoft.dotnet.ilcompiler/*' } |
+        ForEach-Object { $_.path.Split('/')[1] }
+    foreach ($pkg in @($packages) + @("$runtime/$runtimeVersion")) {
+        $source = Join-Path $cache $pkg
+        if (!(Test-Path -LiteralPath $source -PathType Container)) { continue }
+        $notices = Get-ChildItem -LiteralPath $source -File | Where-Object { $_.Name -match '^(LICENSE|NOTICE|THIRD.*NOTICES?)(\.txt)?$' }
+        if ($notices) {
+            $target = New-Item -ItemType Directory -Force -Path (Join-Path $folder "licenses/$pkg")
+            $notices | Copy-Item -Destination $target.FullName
+        }
+    }
+}
 foreach ($name in @('TTS.exe','TTS.pri','Assets/Speech.ico','Microsoft.UI.Xaml.dll','onnxruntime.dll',
                      'DirectML.dll','Microsoft.Windows.AI.MachineLearning.dll','vcruntime140.dll','msvcp140.dll')) {
     if (!(Test-Path -LiteralPath (Join-Path $folder $name) -PathType Leaf)) { throw "Missing $name" }

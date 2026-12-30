@@ -50,7 +50,9 @@ try
     await store.InstallAsync(new Report<Transfer>(_ => { }), default);
     Check(handler.Count == 1 && handler.Start == 4 && store.Installed, "Resume and reuse identical weights");
     await store.VerifyAsync(default);
+    var originalWrite = File.GetLastWriteTimeUtc(file);
     await File.WriteAllBytesAsync(file, new byte[data.Length]);
+    File.SetLastWriteTimeUtc(file, originalWrite.AddMinutes(-1));
     bool detected = false;
     try { await store.VerifyAsync(default); }
     catch (InvalidDataException) { detected = true; }

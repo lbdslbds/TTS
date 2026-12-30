@@ -14,6 +14,6 @@ jobs:
         with:
           global-json-file: global.json
       - name: Publish Native AOT test runner
-        run: dotnet publish TTS.Tests/TTS.Tests.csproj -c Release -r win-x64 -p:Platform=x64 -o check
+        run: dotnet publish TTS.Tests/TTS.Tests.csproj -c Release -p:Platform=x64 -p:RestoreLockedMode=true -o check
       - name: Download verified weights and synthesize a Chinese sentence
         run: ./check/TTS.Tests.exe --model

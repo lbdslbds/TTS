@@ -19,23 +19,32 @@ public sealed class ModelStore(ModelInfo model, string directory, HttpClient cli
     public string Folder => directory;
     private string Receipt => Path.Combine(directory, ".ready-" + model.Revision);
     private string PathOf(ModelFile file) => Path.Combine(directory, file.Name);
+    private readonly Dictionary<string, DateTime> _verifiedWrites = [];
 
     public bool Installed => File.Exists(Receipt) && model.Files.All(f =>
         new FileInfo(PathOf(f)) is { Exists: true } info && info.Length == f.Size);
 
+    // The UI serializes installation, synthesis and removal. Recheck modified files,
+    // but avoid reading several GB again on each utterance in this process.
     public async Task VerifyAsync(CancellationToken token)
     {
         if (!Installed) throw new InvalidDataException("请先在设置中下载语音模型。");
         foreach (var file in model.Files)
         {
-            if (!await ValidAsync(PathOf(file), file, token))
+            token.ThrowIfCancellationRequested();
+            string path = PathOf(file);
+            var written = File.GetLastWriteTimeUtc(path);
+            if (_verifiedWrites.TryGetValue(path, out var checkedAt) && written == checkedAt) continue;
+            if (!await ValidAsync(path, file, token))
                 throw new InvalidDataException($"模型文件 {file.Name} 损坏，请在设置中校验并修复。");
+            _verifiedWrites[path] = written;
         }
     }
 
     public async Task InstallAsync(IProgress<Transfer> progress, CancellationToken token)
     {
         Directory.CreateDirectory(directory);
+        _verifiedWrites.Clear();
         File.Delete(Receipt);
         Dictionary<string, string> verified = [];
         long completed = 0, total = model.DownloadBytes;
@@ -56,6 +65,7 @@ public sealed class ModelStore(ModelInfo model, string directory, HttpClient cli
                         File.Copy(original, target);
                     }
                 }
+                _verifiedWrites[target] = File.GetLastWriteTimeUtc(target);
                 continue;
             }
 
@@ -85,6 +95,7 @@ public sealed class ModelStore(ModelInfo model, string directory, HttpClient cli
                 }
             }
             verified.Add(file.Sha256, target);
+            _verifiedWrites[target] = File.GetLastWriteTimeUtc(target);
             completed += file.Size;
         }
         token.ThrowIfCancellationRequested();
@@ -94,6 +105,7 @@ public sealed class ModelStore(ModelInfo model, string directory, HttpClient cli
 
     public void Remove()
     {
+        _verifiedWrites.Clear();
         if (!Directory.Exists(directory)) return;
         File.Delete(Receipt);
         foreach (var file in model.Files)

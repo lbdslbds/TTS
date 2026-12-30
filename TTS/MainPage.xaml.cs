@@ -21,6 +21,7 @@ public sealed partial class MainPage : Page
     private CancellationTokenSource? _operation;
     private bool _closed;
     private bool _inSettings;
+    private bool _installed;
     private SpeechResult? _result;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private MediaPlayer? _player;
@@ -44,8 +45,10 @@ public sealed partial class MainPage : Page
     private void Refresh()
     {
         bool busy = _operation != null;
-        bool installed = _store.Installed;
-        bool empty = string.IsNullOrWhiteSpace(Input.Text);
+        _installed = _store.Installed;
+        bool partial = !_installed && Directory.Exists(_store.Folder) &&
+            _store.Model.Files.Any(f => File.Exists(Path.Combine(_store.Folder, f.Name)) ||
+                File.Exists(Path.Combine(_store.Folder, f.Name + ".part")));
         Studio.Visibility = Show(!_inSettings);
         Settings.Visibility = Show(_inSettings);
         PlayerBar.Visibility = Show(!_inSettings && _result != null);
@@ -53,25 +56,29 @@ public sealed partial class MainPage : Page
         SettingsButton.IsEnabled = Back.IsEnabled = Voice.IsEnabled = SpeechLanguage.IsEnabled = !busy;
         Download.IsEnabled = Drivers.IsEnabled = Remove.IsEnabled = !busy;
         Input.IsReadOnly = busy;
-        Example.IsEnabled = empty && !busy;
         Save.IsEnabled = !busy && _result != null;
-        GenerateButton.IsEnabled = !busy && (!installed || !empty);
-        GenerateIcon.Glyph = installed ? "\uE768" : "\uE896";
-        GenerateLabel.Text = installed ? "生成语音" : "前往设置下载模型";
+        GenerateIcon.Glyph = _installed ? "\uE768" : "\uE896";
+        GenerateLabel.Text = _installed ? "生成语音" : "前往设置下载模型";
         AutomationProperties.SetName(GenerateButton, GenerateLabel.Text);
-        Counter.Text = $"{Input.Text.Length:N0} / 5,000";
-        StudioStatus.Text = !installed ? "未下载模型" : _result == null
+        StudioStatus.Text = !_installed ? partial ? "模型下载未完成" : "未下载模型" : _result == null
             ? "本地合成 · 24 kHz" : $"计算优先级  {_result.Devices}";
-        ModelState.Text = installed ? "已下载" : "未下载";
-        Download.Content = installed ? "校验并修复" : "下载模型";
-        Remove.Visibility = Show(installed || Directory.Exists(_store.Folder) &&
-            _store.Model.Files.Any(f => File.Exists(Path.Combine(_store.Folder, f.Name)) ||
-                File.Exists(Path.Combine(_store.Folder, f.Name + ".part"))));
+        ModelState.Text = _installed ? "已下载" : partial ? "未完成" : "未下载";
+        Download.Content = _installed ? "校验并修复" : partial ? "继续下载" : "下载模型";
+        Remove.Visibility = Show(_installed || partial);
+        UpdateEditor();
+    }
+
+    private void UpdateEditor()
+    {
+        bool empty = string.IsNullOrWhiteSpace(Input.Text);
+        Example.IsEnabled = empty && _operation == null;
+        GenerateButton.IsEnabled = _operation == null && (!_installed || !empty);
+        Counter.Text = $"{Input.Text.Length:N0} / 5,000";
     }
 
     private void TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (GenerateButton != null) Refresh();
+        if (GenerateButton != null) UpdateEditor();
     }
 
     private void FillExample(object sender, RoutedEventArgs e)
@@ -117,12 +124,17 @@ public sealed partial class MainPage : Page
         try { await work(cancellation.Token); }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
-            if (!_closed) Notify("操作已取消。已下载的部分可以继续使用。");
+            if (!_closed) Notify(_inSettings && !_store.Installed
+                ? "操作已取消。已下载的部分会保留。" : "操作已取消。");
         }
         catch (Exception e)
         {
-            if (!_closed) Notify(e is OperationCanceledException ? "连接超时，请检查网络后重试。" :
-                $"操作失败。{e.Message}", InfoBarSeverity.Error);
+            if (!_closed)
+            {
+                string message = e is OperationCanceledException ? "连接超时，请检查网络后重试。" : e.Message;
+                if (message.Length > 220) message = message[..220] + "…";
+                Notify($"操作失败。{message}", InfoBarSeverity.Error);
+            }
         }
         finally
         {
