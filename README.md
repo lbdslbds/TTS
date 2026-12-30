@@ -21,6 +21,10 @@
 
 在同一 Windows 会话里再次启动时，程序会唤回原窗口并显示“应用已在运行”，编辑内容会保留。
 
+## 外观
+
+在 **设置 → 外观** 中选择 **跟随系统**（默认）、**浅色** 或 **深色**。切换后立即生效，编辑中的文字会保留。主题偏好保存在 `%LOCALAPPDATA%\lbdslbds\TTS\theme.txt`，重启应用或更换便携版目录后仍然有效。
+
 ## 模型与设备
 
 - 首版使用 [Qwen3-TTS-12Hz-0.6B-CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice) 的[社区 ONNX 转换版](https://huggingface.co/elbruno/Qwen3-TTS-12Hz-0.6B-CustomVoice-ONNX/tree/bbf4181ac201ef617b35158113e21ab7f42e9731)。支持 9 种预设音色与 10 种语言。中文可以先试 Vivian、Serena 或 Uncle Fu。

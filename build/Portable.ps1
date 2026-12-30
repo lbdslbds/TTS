@@ -41,7 +41,7 @@ foreach ($cache in $assets.packageFolders.Keys) {
         }
     }
 }
-foreach ($name in @('TTS.exe','TTS.pri','Assets/Speech.ico','Microsoft.UI.Xaml.dll','onnxruntime.dll',
+foreach ($name in @('TTS.exe','TTS.pri','Assets/Speech.ico','Assets/Speech.svg','Microsoft.UI.Xaml.dll','onnxruntime.dll',
                      'DirectML.dll','Microsoft.Windows.AI.MachineLearning.dll','vcruntime140.dll','msvcp140.dll')) {
     if (!(Test-Path -LiteralPath (Join-Path $folder $name) -PathType Leaf)) { throw "Missing $name" }
 }

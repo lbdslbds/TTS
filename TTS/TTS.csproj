@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <Version>0.2.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Speech.ico</ApplicationIcon>
     <UseWinUI>true</UseWinUI>
@@ -15,6 +16,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include="Assets\Speech.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Speech.svg" CopyToOutputDirectory="PreserveNewest" />
     <Manifest Include="$(ApplicationManifest)" />
     <ProjectReference Include="..\TTS.Core\TTS.Core.csproj" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" PrivateAssets="all" />

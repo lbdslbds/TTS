@@ -14,8 +14,7 @@ namespace TTS;
 public sealed partial class MainPage : Page
 {
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(90) };
-    private readonly ModelStore _store = new(QwenModel.Info, Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "lbdslbds", "TTS",
+    private readonly ModelStore _store = new(QwenModel.Info, Path.Combine(AppSettings.Folder,
         "Models", "Qwen3-" + QwenModel.Revision[..12]), Client);
     private readonly ISpeechEngine _engine;
     private CancellationTokenSource? _operation;
@@ -29,15 +28,37 @@ public sealed partial class MainPage : Page
     private IRandomAccessStream? _audioStream;
     private bool _syncing;
 
+    internal ElementTheme Theme { get; private set; } = AppSettings.LoadTheme();
+    internal event Action<ElementTheme>? ThemeChanged;
+
     public MainPage()
     {
         InitializeComponent();
+        ThemeOptions.SelectedItem = Theme switch
+        {
+            ElementTheme.Dark => DarkTheme,
+            ElementTheme.Light => LightTheme,
+            _ => SystemTheme
+        };
+        ThemeOptions.SelectionChanged += SelectTheme;
         _engine = new QwenEngine(_store);
         ModelName.Text = _store.Model.Name;
         FolderLabel.Text = $"存储位置  {_store.Folder}";
         SizeLabel.Text = $"下载约 {_store.Model.DownloadBytes / 1e9:F2} GB，建议预留 6 GB 磁盘空间。支持断点续传和 SHA-256 校验。";
         _timer.Tick += (_, _) => SyncPlayer();
         Refresh();
+    }
+
+    private void SelectTheme(object sender, SelectionChangedEventArgs e)
+    {
+        if (ThemeOptions.SelectedItem is not RadioButton selected) return;
+        var theme = selected == DarkTheme ? ElementTheme.Dark :
+                    selected == LightTheme ? ElementTheme.Light : ElementTheme.Default;
+        if (theme == Theme) return;
+        Theme = theme;
+        ThemeChanged?.Invoke(theme);
+        if (!AppSettings.TrySaveTheme(theme))
+            Notify("主题已切换，但无法保存。下次启动时可能需要重新选择。", InfoBarSeverity.Warning);
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
@@ -188,7 +209,7 @@ public sealed partial class MainPage : Page
     {
         var dialog = new ContentDialog
         {
-            XamlRoot = XamlRoot, Title = "移除 Qwen3-TTS？",
+            XamlRoot = XamlRoot, RequestedTheme = Theme, Title = "移除 Qwen3-TTS？",
             Content = "将移除本机的模型和未完成的下载。已保存的 WAV 不受影响。",
             PrimaryButtonText = "移除", CloseButtonText = "取消", DefaultButton = ContentDialogButton.Close
         };

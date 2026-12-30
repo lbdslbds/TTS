@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <defs>
+    <linearGradient id="speech" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#12CFB0"/>
+      <stop offset="0.55" stop-color="#008F92"/>
+      <stop offset="1" stop-color="#034A8D"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#speech)" d="M5 0H11C14.3 0 16 1.7 16 5V11C16 14.3 14.3 16 11 16H5C1.7 16 0 14.3 0 11V5C0 1.7 1.7 0 5 0Z"/>
+  <path fill="#FFFFFF" d="M2 5Q2 4 3 4H7Q8 4 8 5Q8 6 7 6H6V11Q6 12 5 12Q4 12 4 11V6H3Q2 6 2 5Z M8.42 6.9C7.76 6.06 8.94 5.06 9.67 5.84C10.81 7.07 10.81 8.93 9.67 10.16C8.94 10.94 7.76 9.94 8.42 9.1C8.96 8.42 8.96 7.58 8.42 6.9Z M10.94 4.67C10.21 3.82 11.42 2.72 12.21 3.54C14.55 6.01 14.55 9.99 12.21 12.46C11.42 13.28 10.21 12.18 10.94 11.33C12.6 9.41 12.6 6.59 10.94 4.67Z"/>
+</svg>

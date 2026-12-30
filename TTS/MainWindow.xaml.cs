@@ -17,6 +17,8 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Speech.ico"));
+        ApplyTheme(Editor.Theme);
+        Editor.ThemeChanged += ApplyTheme;
         double scale = GetDpiForWindow(Win32Interop.GetWindowFromWindowId(AppWindow.Id)) / 96d;
         var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         if (AppWindow.Presenter is OverlappedPresenter presenter)
@@ -28,6 +30,17 @@ public sealed partial class MainWindow : Window
         int h = Math.Min((int)(700 * scale), work.Height);
         AppWindow.MoveAndResize(new RectInt32(work.X + (work.Width - w) / 2, work.Y + (work.Height - h) / 2, w, h));
         Closed += (_, _) => Editor.Shutdown();
+    }
+
+    private void ApplyTheme(ElementTheme theme)
+    {
+        Root.RequestedTheme = theme;
+        AppWindow.TitleBar.PreferredTheme = theme switch
+        {
+            ElementTheme.Dark => TitleBarTheme.Dark,
+            ElementTheme.Light => TitleBarTheme.Light,
+            _ => TitleBarTheme.UseDefaultAppMode
+        };
     }
 
     internal void NotifyAlreadyRunning()

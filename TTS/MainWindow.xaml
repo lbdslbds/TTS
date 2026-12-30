@@ -5,10 +5,14 @@
     <Window.SystemBackdrop>
         <MicaBackdrop />
     </Window.SystemBackdrop>
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid x:Name="Root" RowDefinitions="Auto,Auto,*">
         <TitleBar x:Name="AppTitleBar" Title="TTS">
             <TitleBar.IconSource>
-                <ImageIconSource ImageSource="ms-appx:///Assets/Speech.ico" />
+                <ImageIconSource>
+                    <ImageIconSource.ImageSource>
+                        <SvgImageSource UriSource="ms-appx:///Assets/Speech.svg" />
+                    </ImageIconSource.ImageSource>
+                </ImageIconSource>
             </TitleBar.IconSource>
         </TitleBar>
         <InfoBar x:Name="InstanceNotice" Grid.Row="1" Title="应用已在运行"
