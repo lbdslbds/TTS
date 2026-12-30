@@ -1,0 +1,24 @@
+.work/
+.vs/
+.vscode/
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+*.user
+*.log
+*.binlog
+*.zip
+*.pfx
+*.p12
+*.key
+.env*
+# Model files and generated speech
+models/
+*.onnx
+*.onnx.*
+*.npy
+*.safetensors
+*.gguf
+*.part
+*.wav
