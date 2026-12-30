@@ -19,17 +19,25 @@ internal sealed partial class Embeddings : IDisposable
     private readonly FileStream _text;
     private readonly Dictionary<int, float[]> _projected = [];
 
-    public Embeddings(string directory)
+    internal static BpeTokenizer CreateTokenizer(string vocab)
     {
-        string path = Path.Combine(directory, "embeddings");
-        string vocab = Path.Combine(directory, "tokenizer");
-        _tokenizer = BpeTokenizer.Create(new BpeOptions(Path.Combine(vocab, "vocab.json"),
-            Path.Combine(vocab, "merges.txt"))
+        // The filename overload deserializes vocabulary via reflection, which is
+        // unavailable in Native AOT. Pass already-parsed entries to Tokenizers.
+        var json = JsonElement.Parse(File.ReadAllBytes(Path.Combine(vocab, "vocab.json")));
+        var entries = json.EnumerateObject().Select(p => KeyValuePair.Create(p.Name, p.Value.GetInt32()));
+        return BpeTokenizer.Create(new BpeOptions(entries)
         {
+            Merges = File.ReadLines(Path.Combine(vocab, "merges.txt")).Skip(1),
             PreTokenizer = new RegexPreTokenizer(Pieces(), null),
             ByteLevel = true,
             FuseUnknownTokens = false
         });
+    }
+
+    public Embeddings(string directory)
+    {
+        string path = Path.Combine(directory, "embeddings");
+        _tokenizer = CreateTokenizer(Path.Combine(directory, "tokenizer"));
         _voices = JsonElement.Parse(File.ReadAllBytes(Path.Combine(path, "speaker_ids.json")));
         _config = JsonElement.Parse(File.ReadAllBytes(Path.Combine(path, "config.json")));
         float[] Load(string name)

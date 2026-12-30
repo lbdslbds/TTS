@@ -32,6 +32,10 @@ Check(fallback[0].DirectML && fallback[^1] == Backend.Cpu, "DirectML before CPU 
 var temp = Directory.CreateTempSubdirectory("TTS-check-");
 try
 {
+    File.WriteAllText(Path.Combine(temp.FullName, "vocab.json"), """{"a":0,"b":1,"ab":2}""");
+    File.WriteAllText(Path.Combine(temp.FullName, "merges.txt"), "#version: 0.2\na b\n");
+    var tokenizer = Embeddings.CreateTokenizer(temp.FullName);
+    Check(tokenizer.EncodeToIds("ab").SequenceEqual(new[] { 2 }), "BPE loads without runtime JSON reflection");
     byte[] data = "test content"u8.ToArray();
     string hash = Convert.ToHexStringLower(SHA256.HashData(data));
     var sample = new ModelFile("test.bin", data.Length, hash);
