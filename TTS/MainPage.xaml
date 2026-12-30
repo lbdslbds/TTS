@@ -1,0 +1,157 @@
+<Page x:Class="TTS.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Page.Resources>
+        <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="Padding" Value="20" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </Page.Resources>
+    <Grid Padding="28,16,28,26" MaxWidth="1024" RowSpacing="14" RowDefinitions="*,Auto,Auto">
+
+        <Grid x:Name="Studio" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="18">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="文本转语音" Style="{StaticResource TitleTextBlockStyle}" />
+                <Button x:Name="SettingsButton" Grid.Column="1" Click="OpenSettings" AutomationProperties.Name="设置"
+                        AutomationProperties.AutomationId="SettingsButton" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE713;" FontSize="16"/>
+                        <TextBlock Text="设置" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="6">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                    <TextBlock Text="朗读文本" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    <HyperlinkButton x:Name="Example" Grid.Column="1" Content="填入示例"
+                                     AutomationProperties.AutomationId="Example" Click="FillExample" />
+                    <TextBlock x:Name="Counter" Grid.Column="3" Style="{StaticResource Hint}" VerticalAlignment="Center" />
+                </Grid>
+                <TextBox x:Name="Input" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap"
+                         VerticalAlignment="Stretch" VerticalContentAlignment="Top" Padding="16,14"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto" FontSize="17" MaxLength="5000"
+                         PlaceholderText="在这里输入或粘贴要朗读的文字…" TextChanged="TextChanged"
+                         AutomationProperties.AutomationId="Input" AutomationProperties.Name="朗读文本"/>
+            </Grid>
+            <Grid Grid.Row="2" ColumnDefinitions="1.3*,*" ColumnSpacing="16">
+                <ComboBox x:Name="Voice" Header="音色" SelectedIndex="0" HorizontalAlignment="Stretch"
+                          AutomationProperties.AutomationId="Voice">
+                    <ComboBoxItem Tag="vivian">Vivian · 明亮女声</ComboBoxItem>
+                    <ComboBoxItem Tag="serena">Serena · 温柔女声</ComboBoxItem>
+                    <ComboBoxItem Tag="uncle_fu">Uncle Fu · 醇厚男声</ComboBoxItem>
+                    <ComboBoxItem Tag="dylan">Dylan · 北京男声</ComboBoxItem>
+                    <ComboBoxItem Tag="eric">Eric · 四川男声</ComboBoxItem>
+                    <ComboBoxItem Tag="ryan">Ryan · 活力男声</ComboBoxItem>
+                    <ComboBoxItem Tag="aiden">Aiden · 美式男声</ComboBoxItem>
+                    <ComboBoxItem Tag="ono_anna">Ono Anna · 日语女声</ComboBoxItem>
+                    <ComboBoxItem Tag="sohee">Sohee · 韩语女声</ComboBoxItem>
+                </ComboBox>
+                <ComboBox x:Name="SpeechLanguage" Header="语言" Grid.Column="1" SelectedIndex="0"
+                          AutomationProperties.AutomationId="Language" HorizontalAlignment="Stretch">
+                    <ComboBoxItem Tag="auto">自动识别</ComboBoxItem>
+                    <ComboBoxItem Tag="chinese">中文</ComboBoxItem>
+                    <ComboBoxItem Tag="english">英语</ComboBoxItem>
+                    <ComboBoxItem Tag="japanese">日语</ComboBoxItem>
+                    <ComboBoxItem Tag="korean">韩语</ComboBoxItem>
+                    <ComboBoxItem Tag="french">法语</ComboBoxItem>
+                    <ComboBoxItem Tag="german">德语</ComboBoxItem>
+                    <ComboBoxItem Tag="spanish">西班牙语</ComboBoxItem>
+                    <ComboBoxItem Tag="russian">俄语</ComboBoxItem>
+                    <ComboBoxItem Tag="italian">意大利语</ComboBoxItem>
+                    <ComboBoxItem Tag="portuguese">葡萄牙语</ComboBoxItem>
+                </ComboBox>
+            </Grid>
+            <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,6,0,0">
+                <PathIcon Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Width="26" Height="26"
+                          Data="M0,9 H2 V15 H0 Z M5,4 H7 V20 H5 Z M10,0 H12 V24 H10 Z M15,6 H17 V18 H15 Z M20,9 H22 V15 H20 Z" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Qwen3-TTS" FontWeight="SemiBold" />
+                    <TextBlock x:Name="StudioStatus" Style="{StaticResource Hint}" />
+                </StackPanel>
+                <Button Grid.Column="2" x:Name="GenerateButton" Height="42" MinWidth="134" Padding="18,6"
+                        AutomationProperties.AutomationId="GenerateButton" Click="Generate"
+                        Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon x:Name="GenerateIcon" Glyph="&#xE768;" FontSize="16" />
+                        <TextBlock x:Name="GenerateLabel" Text="生成语音" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Grid>
+
+        <ScrollViewer x:Name="Settings" Visibility="Collapsed" VerticalScrollMode="Auto">
+            <StackPanel Spacing="14" Margin="0,0,12,0">
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,0,6">
+                    <Button x:Name="Back" Style="{StaticResource SubtleButtonStyle}" Click="CloseSettings"
+                            VerticalAlignment="Center" ToolTipService.ToolTip="返回编辑器"
+                            AutomationProperties.Name="返回编辑器" AutomationProperties.AutomationId="Back">
+                        <FontIcon Glyph="&#xE72B;" FontSize="18" />
+                    </Button>
+                    <TextBlock Text="设置" Style="{StaticResource TitleTextBlockStyle}"/>
+                </StackPanel>
+                <TextBlock Text="语音模型" FontWeight="SemiBold" />
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBlock x:Name="ModelName" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="ModelState" Grid.Column="1" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        </Grid>
+                        <TextBlock Text="9 种音色，10 种语言。模型从 Hugging Face 下载，合成时文字和音频都留在本机。" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SizeLabel" Style="{StaticResource Hint}"/>
+                        <TextBlock x:Name="FolderLabel" Style="{StaticResource Hint}" IsTextSelectionEnabled="True"/>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button x:Name="Download" Click="DownloadModel" Content="下载模型"
+                                    Style="{StaticResource AccentButtonStyle}" AutomationProperties.AutomationId="Download"/>
+                            <Button x:Name="Remove" Click="DeleteModel" Content="移除模型"
+                                    AutomationProperties.AutomationId="Remove" />
+                            <HyperlinkButton Content="模型来源" NavigateUri="https://huggingface.co/elbruno/Qwen3-TTS-12Hz-0.6B-CustomVoice-ONNX"
+                                             AutomationProperties.AutomationId="ModelSource" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="硬件加速" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="NPU   →   GPU   →   CPU" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="Windows ML 按此顺序分配计算。不支持的部分会交给下一个可用设备。" TextWrapping="Wrap"/>
+                        <TextBlock Text="下载模型时会尝试安装适用的 Windows ML 加速组件。更换设备或更新驱动后，可以手动重新检测。"
+                                   Style="{StaticResource Hint}"/>
+                        <Button x:Name="Drivers" Content="检测并安装加速组件" Click="InstallProviders"
+                                AutomationProperties.AutomationId="Drivers" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border x:Name="PlayerBar" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource Panel}" Padding="12,8">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                <Button x:Name="PlayButton" Click="TogglePlay" AutomationProperties.AutomationId="PlayButton"
+                        AutomationProperties.Name="播放或暂停" Style="{StaticResource SubtleButtonStyle}">
+                    <FontIcon x:Name="PlayIcon" Glyph="&#xE768;" FontSize="18"/>
+                </Button>
+                <Slider x:Name="Seek" Grid.Column="1" Minimum="0" StepFrequency="0.1" VerticalAlignment="Center"
+                        ValueChanged="SeekChanged" AutomationProperties.AutomationId="Seek" AutomationProperties.Name="播放进度" />
+                <TextBlock x:Name="Duration" Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource Hint}" />
+                <Button x:Name="Save" Grid.Column="3" Content="保存 WAV" Click="SaveAudio"
+                        AutomationProperties.AutomationId="Save" />
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="2" Spacing="8">
+            <Grid x:Name="Activity" Visibility="Collapsed" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+                  ColumnSpacing="12" RowSpacing="6">
+                <TextBlock x:Name="TaskLabel" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                <Button x:Name="Cancel" Grid.Column="1" Content="取消" Click="CancelTask" AutomationProperties.AutomationId="Cancel"/>
+                <ProgressBar x:Name="Progress" Grid.Row="1" Grid.ColumnSpan="2" Maximum="100"/>
+            </Grid>
+            <InfoBar x:Name="Notice" IsClosable="True" AutomationProperties.AutomationId="Notice"/>
+        </StackPanel>
+    </Grid>
+</Page>

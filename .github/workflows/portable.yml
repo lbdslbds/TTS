@@ -1,0 +1,42 @@
+name: Portable Windows
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portable-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: Native AOT / ${{ matrix.arch }}
+    runs-on: windows-2025
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Run offline tests
+        if: matrix.arch == 'x64'
+        run: dotnet run --project TTS.Tests -c Release -p:Platform=x64 -p:RestoreLockedMode=true
+      - name: Publish app and check portable archive
+        run: ./build/Portable.ps1 -Arch ${{ matrix.arch }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: TTS-win-${{ matrix.arch }}-portable
+          path: artifacts/*.zip
+          archive: false
+          if-no-files-found: error

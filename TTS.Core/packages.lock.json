@@ -30,6 +30,17 @@
         "contentHash": "uPSmX+cg54OfWRVcMgadiGC7UaZ4GE06YraiR0AFKbwafCq95qCJq+apW7BU2cgN3CDp4jJhKNCStTukRSeX9Q=="
       }
     },
+    "net11.0-windows10.0.26100/win-arm64": {
+      "Microsoft.Windows.AI.MachineLearning": {
+        "type": "Direct",
+        "requested": "[2.6.93, )",
+        "resolved": "2.6.93",
+        "contentHash": "XpDG/zboTM4eLA0qgbrSMD8oDrsmH61NncqyE7vLAyHv4LnBlkB9Hx1yZ/qPxU5WWzKfAgRa6dAE/fsg7GcP7w==",
+        "dependencies": {
+          "System.Numerics.Tensors": "9.0.0"
+        }
+      }
+    },
     "net11.0-windows10.0.26100/win-x64": {
       "Microsoft.Windows.AI.MachineLearning": {
         "type": "Direct",

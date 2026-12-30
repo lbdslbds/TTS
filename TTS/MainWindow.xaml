@@ -1,0 +1,19 @@
+<Window x:Class="TTS.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TTS" Title="TTS · 文本转语音">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+    <Grid RowDefinitions="Auto,Auto,*">
+        <TitleBar x:Name="AppTitleBar" Title="TTS">
+            <TitleBar.IconSource>
+                <ImageIconSource ImageSource="ms-appx:///Assets/Speech.ico" />
+            </TitleBar.IconSource>
+        </TitleBar>
+        <InfoBar x:Name="InstanceNotice" Grid.Row="1" Title="应用已在运行"
+                 AutomationProperties.AutomationId="InstanceNotice"
+                 Margin="24,6,24,0" IsClosable="True" Severity="Informational" />
+        <local:MainPage x:Name="Editor" Grid.Row="2"/>
+    </Grid>
+</Window>
